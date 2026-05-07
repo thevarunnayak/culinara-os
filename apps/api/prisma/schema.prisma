@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  MEMBER
+}
+
+model Restaurant {
+  id String @id @default(cuid())
+
+  name String
+
+  memberships RestaurantMembership[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("restaurants")
+}
+
+model User {
+  id String @id @default(cuid())
+
+  email String @unique
+
+  password_hash String
+
+  full_name String
+
+  is_active Boolean @default(true)
+
+  memberships RestaurantMembership[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("users")
+}
+
+model RestaurantMembership {
+  id String @id @default(cuid())
+
+  role Role
+
+  restaurant_id String
+  user_id       String
+
+  restaurant Restaurant @relation(fields: [restaurant_id], references: [id])
+
+  user User @relation(fields: [user_id], references: [id])
+
+  created_at DateTime @default(now())
+
+  @@unique([restaurant_id, user_id])
+  @@map("restaurant_memberships")
+}
